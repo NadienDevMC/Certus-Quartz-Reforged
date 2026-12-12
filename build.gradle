@@ -1,0 +1,154 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = minecraft_version + "-" + mod_version + "-" + tag_lanzador
+group = mod_group_id
+
+base {
+    // mod_name (sin espacios) da el jar CertusQuartzReforged-<mc>-<version>-NeoForge.jar
+    archivesName = mod_name
+}
+
+// Minecraft 26.3 usa Java 25.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+
+        client {
+            client()
+            gameDirectory = project.file('run')
+
+            // Entrar directo a un mundo. Dejar quick_play_world vacío para ver el menú.
+            if (project.hasProperty('quick_play_world') && !quick_play_world.trim().isEmpty()) {
+                programArguments.addAll '--quickPlaySingleplayer', quick_play_world
+            }
+        }
+
+        server {
+            server()
+            gameDirectory = project.file('run')
+            programArgument '--nogui'
+        }
+
+        data {
+            clientData()
+            gameDirectory = project.file('run-data')
+
+            programArguments.addAll '--mod', mod_id,
+                                    '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// Recursos generados por datagen
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache'
+}
+
+repositories {
+    mavenCentral() // AE2, guideme
+
+    maven {
+        name = "Jared's maven" // JEI, MezzConfig
+        url = "https://maven.blamejared.com/"
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+
+    maven {
+        name = "CurseMaven" // Horizon Mekanism Fork
+        url = "https://www.cursemaven.com"
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+dependencies {
+    // Applied Energistics 2
+    implementation("org.appliedenergistics:appliedenergistics2:${ae2_version}") { transitive = false }
+
+    // GuideME
+    implementation("org.appliedenergistics:guideme:${guideme_version}") { transitive = false }
+
+    // Horizon Mekanism Fork (Mekanism, Additions, Generators y Tools en un archivo)
+    implementation "curse.maven:mekanism-26-2-fork-${mekanism_id}:${mekanism_file_id}"
+
+    // JEI
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+}
+
+// This block of code expands all declared replace properties in the specified resource targets.
+// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version: minecraft_version,
+            neo_version      : neo_version,
+            loader_version   : loader_version,
+            mod_id           : mod_id,
+            mod_named        : mod_named,
+            mod_version      : mod_version,
+            mod_license      : mod_license,
+            mod_authors      : mod_authors,
+            mod_description  : mod_description,
+            ae2_version      : ae2_version,
+            guideme_version  : guideme_version,
+            mekanism_version : mekanism_version,
+            jei_version      : jei_version,
+    ]
+
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

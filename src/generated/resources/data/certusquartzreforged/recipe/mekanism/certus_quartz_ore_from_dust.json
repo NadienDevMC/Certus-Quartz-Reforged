@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "mekanism:combining",
+  "extra_input": {
+    "count": 1,
+    "ingredient": "#c:cobblestones/normal"
+  },
+  "main_input": {
+    "count": 8,
+    "ingredient": "ae2:certus_quartz_dust"
+  },
+  "output": {
+    "id": "certusquartzreforged:certus_quartz_ore"
+  }
+}
