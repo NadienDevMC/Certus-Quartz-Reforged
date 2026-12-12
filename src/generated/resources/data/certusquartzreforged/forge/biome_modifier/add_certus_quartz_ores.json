@@ -1,0 +1,18 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "certusquartzreforged:certus_quartz_ore",
+    "certusquartzreforged:charged_certus_quartz_ore"
+  ],
+  "step": "underground_ores",
+  "forge:conditions": [
+    {
+      "value": {
+        "modid": "ae2cs",
+        "type": "forge:mod_loaded"
+      },
+      "type": "forge:not"
+    }
+  ]
+}

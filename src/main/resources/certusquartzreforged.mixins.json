@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "nadiendev.certusquartzreforged.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "GuideBuilderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
