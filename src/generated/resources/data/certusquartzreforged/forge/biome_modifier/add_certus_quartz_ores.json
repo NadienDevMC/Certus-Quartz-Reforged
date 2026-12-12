@@ -1,0 +1,10 @@
+{
+  "type": "certusquartzreforged:ores",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "certusquartzreforged:certus_quartz_ore",
+    "certusquartzreforged:charged_certus_quartz_ore"
+  ],
+  "step": "underground_ores",
+  "unless_mod_loaded": "ae2cs"
+}

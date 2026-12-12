@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "certusquartzreforged:block/charged_certus_quartz_ore"
+  }
+}
